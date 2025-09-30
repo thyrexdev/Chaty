@@ -13,12 +13,25 @@ import {
 import { getSocket } from "@/lib/socket";
 import { apiFetch } from "@/lib/api";
 import { useAuthStore } from "@/store/auth";
+interface User {
+  _id: string;
+  username: string;
+  email: string;
+}
+
+interface Message {
+  _id: string;
+  chatId: string;
+  sender: User | null; 
+  text: string;
+  timestamp: string;
+}
 
 export default function ChatPage() {
-  const [users, setUsers] = useState<any[]>([]);
-  const [messages, setMessages] = useState<any[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [activeChat, setActiveChat] = useState<string | null>(null);
-  const [activeChatUser, setActiveChatUser] = useState<any>(null);
+  const [activeChatUser, setActiveChatUser] = useState<User | null>(null);
   const [text, setText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuthStore();
@@ -57,7 +70,7 @@ export default function ChatPage() {
 
   // open chat with user
   const openChat = async (userId: string) => {
-    const selectedUser = users.find((u) => u._id === userId);
+    const selectedUser = users.find((u) => u._id === userId) as User | null;
     setActiveChatUser(selectedUser);
 
     const res = await apiFetch("/chats", {
